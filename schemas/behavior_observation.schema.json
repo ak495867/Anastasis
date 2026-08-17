@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anastasis Behavior Observation",
+  "type": "object",
+  "required": ["observation_id", "artifact_id", "environment_id", "observed_at", "input_payload", "output_payload", "exit_code"],
+  "properties": {
+    "observation_id": {"type": "string"},
+    "artifact_id": {"type": "string"},
+    "environment_id": {"type": "string"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "input_payload": {},
+    "output_payload": {},
+    "stdout": {"type": "string"},
+    "stderr": {"type": "string"},
+    "exit_code": {"type": "integer"},
+    "duration_ms": {"type": "number", "minimum": 0},
+    "metadata": {"type": "object"}
+  }
+}
