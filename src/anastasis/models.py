@@ -21,8 +21,15 @@ class Artifact:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def validate(self) -> None:
-        if not self.artifact_id or not self.name or not self.artifact_type or not self.content_hash:
-            raise ValueError("artifact_id, name, artifact_type, and content_hash are required")
+        if (
+            not self.artifact_id
+            or not self.name
+            or not self.artifact_type
+            or not self.content_hash
+        ):
+            raise ValueError(
+                "artifact_id, name, artifact_type, and content_hash are required"
+            )
 
 
 @dataclass(frozen=True)
@@ -38,8 +45,13 @@ class EnvironmentManifest:
 
     def validate(self) -> None:
         if not self.environment_id or not self.python_version or not self.platform:
-            raise ValueError("environment_id, python_version, and platform are required")
-        if any(key.upper() in {"TOKEN", "PASSWORD", "SECRET", "KEY"} for key in self.environment_variables):
+            raise ValueError(
+                "environment_id, python_version, and platform are required"
+            )
+        if any(
+            key.upper() in {"TOKEN", "PASSWORD", "SECRET", "KEY"}
+            for key in self.environment_variables
+        ):
             raise ValueError("environment_variables must not contain obvious secrets")
 
 
@@ -59,7 +71,9 @@ class BehaviorObservation:
 
     def validate(self) -> None:
         if not self.observation_id or not self.artifact_id or not self.environment_id:
-            raise ValueError("observation_id, artifact_id, and environment_id are required")
+            raise ValueError(
+                "observation_id, artifact_id, and environment_id are required"
+            )
         if self.duration_ms < 0:
             raise ValueError("duration_ms must be nonnegative")
 

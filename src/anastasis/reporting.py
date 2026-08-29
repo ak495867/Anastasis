@@ -26,11 +26,15 @@ def build_markdown_report(workspace: ResurrectionWorkspace) -> str:
         "",
     ]
     for artifact in payload["artifacts"]:
-        lines.append(f"- `{artifact['artifact_id']}` — {artifact['name']} — `{artifact['artifact_type']}` — `{artifact['content_hash'][:16]}`")
+        lines.append(
+            f"- `{artifact['artifact_id']}` — {artifact['name']} — `{artifact['artifact_type']}` — `{artifact['content_hash'][:16]}`"
+        )
     lines.extend(["", "## Drift events", ""])
     if payload["drifts"]:
         for drift in payload["drifts"]:
-            lines.append(f"- `{drift['drift_id']}` — severity `{drift['severity']}` — similarity `{drift['similarity']:.3f}` — `{', '.join(drift['classifications']) or 'none'}`")
+            lines.append(
+                f"- `{drift['drift_id']}` — severity `{drift['severity']}` — similarity `{drift['similarity']:.3f}` — `{', '.join(drift['classifications']) or 'none'}`"
+            )
     else:
         lines.append("No drift events recorded.")
     lines.extend(["", "## Hypotheses", ""])
@@ -41,15 +45,33 @@ def build_markdown_report(workspace: ResurrectionWorkspace) -> str:
     lines.extend(f"- {action}" for action in case["actions"])
     if not case["actions"]:
         lines.append("No actions recorded.")
-    lines.extend(["", "## Relic", "", payload["relic"], "", "## Safety", "", "This report is for defensive, owned, or explicitly authorized software archaeology. It does not execute recovered artifacts, bypass controls, extract secrets, or target systems without authorization.", ""])
+    lines.extend(
+        [
+            "",
+            "## Relic",
+            "",
+            payload["relic"],
+            "",
+            "## Safety",
+            "",
+            "This report is for defensive, owned, or explicitly authorized software archaeology. It does not execute recovered artifacts, bypass controls, extract secrets, or target systems without authorization.",
+            "",
+        ]
+    )
     return "\n".join(lines)
 
 
-def write_reports(workspace: ResurrectionWorkspace, output_dir: str | Path) -> dict[str, Path]:
+def write_reports(
+    workspace: ResurrectionWorkspace, output_dir: str | Path
+) -> dict[str, Path]:
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     markdown_path = output / "recovery.md"
     json_path = output / "recovery.json"
     markdown_path.write_text(build_markdown_report(workspace), encoding="utf-8")
-    json_path.write_text(json.dumps(workspace.report_payload(), indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
+    json_path.write_text(
+        json.dumps(workspace.report_payload(), indent=2, sort_keys=True, default=str)
+        + "\n",
+        encoding="utf-8",
+    )
     return {"markdown": markdown_path, "json": json_path}

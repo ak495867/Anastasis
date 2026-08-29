@@ -8,7 +8,9 @@ from typing import Any
 
 
 def canonical_json(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str
+    )
 
 
 def digest(value: Any, algorithm: str = "sha256") -> str:
@@ -27,7 +29,10 @@ def normalize_text(value: str) -> str:
 
 def normalize_payload(value: Any) -> Any:
     if isinstance(value, dict):
-        return {str(key): normalize_payload(value[key]) for key in sorted(value, key=lambda item: str(item))}
+        return {
+            str(key): normalize_payload(value[key])
+            for key in sorted(value, key=lambda item: str(item))
+        }
     if isinstance(value, (list, tuple)):
         return [normalize_payload(item) for item in value]
     if isinstance(value, float) and math.isnan(value):
@@ -41,9 +46,18 @@ def normalize_payload(value: Any) -> Any:
 
 def shape_signature(value: Any) -> str:
     if isinstance(value, dict):
-        return "{" + ",".join(f"{key}:{shape_signature(value[key])}" for key in sorted(value)) + "}"
+        return (
+            "{"
+            + ",".join(f"{key}:{shape_signature(value[key])}" for key in sorted(value))
+            + "}"
+        )
     if isinstance(value, list):
-        return "[" + ",".join(shape_signature(item) for item in value[:20]) + (",..." if len(value) > 20 else "") + "]"
+        return (
+            "["
+            + ",".join(shape_signature(item) for item in value[:20])
+            + (",..." if len(value) > 20 else "")
+            + "]"
+        )
     if value is None:
         return "null"
     return type(value).__name__
